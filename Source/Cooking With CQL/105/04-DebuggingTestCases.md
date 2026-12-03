@@ -39,19 +39,22 @@ A test that isolates one operation like this settles the question: it no longer 
 
 ## Step 4: Fix the logic, add a test, and look for the same pattern
 
-1. **Fix it in the shared library, so it works in both engines.** The function now skips encounters that have no locations before joining the lists:
+**Fix it in the shared library, so it works in both engines.** The function now skips encounters that have no locations before joining the lists:
 
 ```cql
 flatten ((encounter.includedEncounters()) IE
   where IE.location is not null
   return all IE.location)
-```
-
+```  
 VS Code's answer doesn't change, and MADiE's engine no longer sees a null element in the list. A comment beside the change explains why it's there.
-2. **Test the gap that let it through.** We added a check that case 03's normalized encounter has exactly `ward-03`, because a second function (`Normalize Encounters`) built its locations the same way and no test covered it.
-3. **Look for the same pattern elsewhere.** The same kind of join appeared in CQMCommon and in ClaimElements. ClaimElements was the most exposed: any claim missing its items, diagnoses or procedures would have hit it. We applied the same fix there.
-4. **Rerun everything in VS Code**, then load the new library versions into MADiE and rerun the test cases there.
-5. **Report the engine problem.** The specification says `flatten` turns a list of lists into a single list, so MADiE's result doesn't conform. We submitted conformance tests for it to the CQL test suite: [cqframework/cql-tests#205](https://github.com/cqframework/cql-tests/pull/205). We also reported it to the engine's maintainers, linking the tests: [cqframework/cql-execution#424](https://github.com/cqframework/cql-execution/issues/424). In addition, the specification does not explicitly document this case, so we also submitted a JIRA tracker to clarify the specification. Once the specification issue is settled and the tests are accepted, every CQL engine is checked against the same behavior.
+
+**Test the gap that let it through.** We added a check that case 03's normalized encounter has exactly `ward-03`, because a second function (`Normalize Encounters`) built its locations the same way and no test covered it.
+
+**Look for the same pattern elsewhere.** The same kind of join appeared in CQMCommon and in ClaimElements. ClaimElements was the most exposed: any claim missing its items, diagnoses or procedures would have hit it. We applied the same fix there.
+
+**Rerun everything in VS Code**, then load the new library versions into MADiE and rerun the test cases there.
+
+**Report the engine problem.** The specification says `flatten` turns a list of lists into a single list, so MADiE's result doesn't conform. We submitted conformance tests for it to the CQL test suite: [cqframework/cql-tests#205](https://github.com/cqframework/cql-tests/pull/205). We also reported it to the engine's maintainers, linking the tests: [cqframework/cql-execution#424](https://github.com/cqframework/cql-execution/issues/424). In addition, the specification does not explicitly document this case, so we also submitted a JIRA tracker to clarify the specification. Once the specification issue is settled and the tests are accepted, every CQL engine is checked against the same behavior.
 
 ## Takeaways for measure developers
 
